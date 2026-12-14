@@ -1,0 +1,26 @@
+{
+  "product": "halden-refund-desk",
+  "on_approval_rejected": "hand_to_person",
+  "defaults": {},
+  "version": "1.0.0",
+  "policies": [
+    {
+      "effective_from": null,
+      "policy": {
+        "version": "policy-1",
+        "window_days": 30,
+        "holiday_window": null,
+        "late_window_days": 60,
+        "defect_days": 365,
+        "label_fee_cents": 800,
+        "incomplete_deduction": 0.15,
+        "approval_limit_cents": 25000,
+        "late_credit_bonus": 0,
+        "handoff_returns_90d": 3,
+        "effective_from": null,
+        "signature": "Halden Trail Support",
+        "approval_channel": "#refund-approvals"
+      }
+    }
+  ]
+}

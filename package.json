@@ -1,0 +1,18 @@
+{
+  "name": "trp2-week2-delivery-harness",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Factory contract v1 delivery harness for TRP2 week 2 (Sim Hours).",
+  "scripts": {
+    "start": "node --experimental-strip-types --no-warnings src/frontdoor.ts",
+    "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts",
+    "checks": "node --experimental-strip-types --no-warnings checks/run-checks.ts",
+    "sim": "node --experimental-strip-types --no-warnings mock/sim.ts"
+  },
+  "engines": { "node": ">=22.6" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

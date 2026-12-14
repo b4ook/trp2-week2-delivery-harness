@@ -1,0 +1,48 @@
+{
+  "product": "halden-refund-desk",
+  "on_approval_rejected": "hand_to_person",
+  "defaults": {},
+  "version": "1.1.0",
+  "policies": [
+    {
+      "effective_from": null,
+      "policy": {
+        "version": "policy-1",
+        "window_days": 30,
+        "holiday_window": null,
+        "late_window_days": 60,
+        "defect_days": 365,
+        "label_fee_cents": 800,
+        "incomplete_deduction": 0.15,
+        "approval_limit_cents": 25000,
+        "late_credit_bonus": 0,
+        "handoff_returns_90d": 3,
+        "effective_from": null,
+        "signature": "Halden Trail Support",
+        "approval_channel": "#refund-approvals"
+      }
+    },
+    {
+      "effective_from": "2026-12-15T00:00:00Z",
+      "policy": {
+        "version": "policy-2",
+        "window_days": 30,
+        "holiday_window": {
+          "from": "2026-11-15",
+          "to": "2026-12-31",
+          "days": 45
+        },
+        "late_window_days": 60,
+        "defect_days": 365,
+        "label_fee_cents": 800,
+        "incomplete_deduction": 0.15,
+        "approval_limit_cents": 15000,
+        "late_credit_bonus": 0.1,
+        "handoff_returns_90d": 3,
+        "effective_from": "2026-12-15T00:00:00Z",
+        "signature": "Halden Trail Support",
+        "approval_channel": "#refund-approvals"
+      }
+    }
+  ]
+}
