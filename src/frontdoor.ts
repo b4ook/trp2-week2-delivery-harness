@@ -76,7 +76,7 @@ const TOOLS = [
 
 async function callTool(name: string, a: any) {
   switch (name) {
-    case "describe": return { contract_version: "1", name: "trp2-delivery-harness", version: VERSION, repo_url: process.env.HARNESS_REPO_URL ?? "", harnesses: ["template-builder (refund-desk)", "examiner-checks", "blue-green deploy"], models: [process.env.HARNESS_MODEL ?? "gateway default"] };
+    case "describe": return { contract_version: "1", name: "trp2-delivery-harness", version: VERSION, repo_url: process.env.HARNESS_REPO_URL ?? "https://github.com/b4ook/trp2-week2-delivery-harness", harnesses: ["template-builder (refund-desk)", "examiner-checks", "blue-green deploy"], models: [process.env.HARNESS_MODEL ?? "gateway default"] };
     case "submit_order": return submitOrder(a);
     case "order_status": {
       const o = getOrder(a.order_id);
