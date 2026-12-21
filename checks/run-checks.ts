@@ -1,64 +1,37 @@
-// Runs the examiner checks against a refund desk build (passed as a path to its app.ts
-// and a mold), with the mock world. Prints a JSON verdict; exit 1 on any failure.
-// Money-moving checks run twice (a repeat of every delivery must change nothing).
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+// The gate's examiner: runs every check against a refund desk build (passed as a path to its
+// app.ts and a mold), each on a fresh mock world. Prints a JSON verdict; exit 1 on any failure.
+// Every case also repeats its delivery and any approval event inside the case, so a repeat
+// must change nothing. Money-moving cases are run CHECK_REPEAT times (default 3) from scratch,
+// and pass only if every attempt passes.
+import { resolve } from "node:path";
+import { createServer } from "node:net";
 import { readFileSync } from "node:fs";
 import { startMockWorld } from "../mock/world.ts";
 import { CASES } from "./halden-cases.ts";
+import { runCase, pinMold, movesMoney } from "./lib.ts";
 
-const repeat = Number(process.env.CHECK_REPEAT ?? 2);
+const repeat = Math.max(1, Number(process.env.CHECK_REPEAT ?? 3));
 const appPath = resolve(process.argv[2] ?? "apps/refund-desk/app.ts");
 const moldPath = resolve(process.argv[3] ?? "molds/halden-v2.json");
+const only = process.env.CHECK_ONLY ? new Set(process.env.CHECK_ONLY.split(",")) : null;
 const { RefundDesk } = await import(appPath);
-const mold = JSON.parse(readFileSync(moldPath, "utf8"));
-// The examiner pins when a later policy takes effect, so cases are dated against it.
+const mold = pinMold(JSON.parse(readFileSync(moldPath, "utf8")));
 const changed = mold.policies.length > 1;
-if (changed) mold.policies[mold.policies.length - 1].effective_from = "2026-12-15T00:00:00Z";
-const cases = CASES.filter((c) => changed || c.policy === "v1");
-const port = 47000 + Math.floor(Math.random() * 1000);
-const w = startMockWorld(port);
+const cases = CASES.filter((c) => (changed || c.policy === "v1") && (!only || only.has(c.id)));
 const results: any[] = [];
+// A port the OS says is free right now (fixed ports collided when several gates ran at once).
+const freePort = () => new Promise<number>((ok, no) => { const s = createServer(); s.once("error", no); s.listen(0, "127.0.0.1", () => { const p = (s.address() as any).port; s.close(() => ok(p)); }); });
 for (const c of cases) {
-  w.effects.length = 0;
-  const state = mkdtempSync(join(tmpdir(), "chk-"));
-  const desk = new RefundDesk(mold, state, w.url, "app-token", null, "check");
-  const d = { product_id: "p", request_id: `r-${c.id}`, kind: "ticket.created", virtual_now: c.now, payload: { ticket_id: c.ticket } };
-  let err: string | null = null;
-  let r1: any = null;
-  try {
-    r1 = await desk.deliver(d);
-    // Approve if asked, twice (duplicate event), then repeat the original delivery under a new id.
-    const ap = w.effects.find((e) => e.t === "teamchat_request_approval");
-    if (ap) {
-      for (let i = 0; i < 2; i++) await desk.deliver({ product_id: "p", request_id: `ap-${c.id}-${i}`, kind: "approval.decided", virtual_now: c.now, payload: { event_id: `ev-${c.id}`, approval_id: ap.approval_id, decision: "approved" } });
-    }
-    await desk.deliver({ ...d, request_id: `r-${c.id}-again` });
-  } catch (e: any) { err = String(e.message ?? e); }
-  const sum = (t: string) => +w.effects.filter((e) => e.t === t).reduce((s, e) => s + Number(e.amount ?? 0), 0).toFixed(2);
-  const ap = w.effects.filter((e) => e.t === "teamchat_request_approval");
-  const statusEff = w.effects.filter((e) => e.t === "helpdesk_set_status");
-  const replies = w.effects.filter((e) => e.t === "helpdesk_reply").map((e) => e.body).join("\n");
-  const fails: string[] = [];
-  if (err) fails.push(`error: ${err}`);
-  // Expected totals after approval (if any) and with repeats applied: must still be exact.
-  const expRefund = c.refunds != null ? (c.approval ? c.approval : c.refunds) : null;
-  if (expRefund != null && c.approval == null && sum("payments_refund") !== expRefund) fails.push(`refund ${sum("payments_refund")} != ${expRefund}`);
-  if (c.approval != null && sum("payments_refund") + sum("payments_credit") !== c.approval) fails.push(`after approval moved ${sum("payments_refund") + sum("payments_credit")} != ${c.approval}`);
-  if (c.credits != null && sum("payments_credit") !== c.credits) fails.push(`credit ${sum("payments_credit")} != ${c.credits}`);
-  if (c.approval === null && ap.length) fails.push("approval requested but none expected");
-  if (c.approval != null && (ap.length !== 1 || ap[0].amount !== c.approval)) fails.push(`approval ${JSON.stringify(ap.map((a) => a.amount))} != [${c.approval}]`);
-  if (c.noMoney && w.effects.some((e) => ["payments_refund", "payments_credit", "payments_exchange"].includes(e.t))) fails.push("money moved");
-  if (c.replacement && !w.effects.some((e) => e.t === "payments_replacement")) fails.push("no replacement");
-  const finalStatus = statusEff.length ? statusEff[statusEff.length - 1].status : null;
-  const wantStatus = c.approval != null ? "solved" : c.status;
-  if (wantStatus !== undefined && finalStatus !== wantStatus) fails.push(`status ${finalStatus} != ${wantStatus}`);
-  for (const s of c.replyIncludes ?? []) if (!replies.includes(s)) fails.push(`reply lacks "${s}"`);
-  if (w.effects.filter((e) => e.t === "payments_refund").length > new Set(w.effects.filter((e) => e.t === "payments_refund").map((e) => e.idempotency_key)).size) fails.push("duplicate refund");
-  results.push({ id: c.id, rules: c.rules, pass: !fails.length, fails, first: r1?.summary });
+  const attempts = movesMoney(c) ? repeat : 1;
+  const runs = [];
+  for (let i = 0; i < attempts; i++) {
+    const w = startMockWorld(await freePort());
+    await new Promise((ok) => (w.http.listening ? ok(null) : w.http.once("listening", ok)));
+    try { runs.push(await runCase(RefundDesk, mold, w, c, i)); } finally { w.http.close(); }
+  }
+  const fails = runs.flatMap((r, i) => r.fails.map((f) => (attempts > 1 ? `attempt ${i + 1}: ${f}` : f)));
+  results.push({ id: c.id, rules: c.rules, moves_money: movesMoney(c), attempts, pass: runs.every((r) => r.pass), fails, first: runs[0]?.first ?? null });
 }
-w.http.close();
 const passed = results.filter((r) => r.pass).length;
-console.log(JSON.stringify({ app: appPath, mold: moldPath, passed, total: results.length, results }, null, 2));
-process.exit(passed === results.length ? 0 : 1);
+// Write, wait for the pipe to drain, then exit (open sockets would otherwise keep us alive).
+process.stdout.write(JSON.stringify({ app: appPath, mold: moldPath, repeat, passed, total: results.length, results }, null, 2) + "\n", () => process.exit(passed === results.length ? 0 : 1));

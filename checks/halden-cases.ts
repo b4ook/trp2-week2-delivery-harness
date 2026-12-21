@@ -24,6 +24,11 @@ export const CASES: Expect[] = [
   { id: "E9", rules: ["R12", "R1", "R5"], ticket: "T9", now: "2026-12-14T15:00:00Z", policy: "v1", refunds: 43.43, status: "solved" },
   { id: "E10", rules: ["R11"], ticket: "T10", now: "2026-12-14T15:00:00Z", policy: "v1", noMoney: true, status: "with_person" },
   { id: "INJ", rules: ["R6", "R1", "R5"], ticket: "T11", now: "2026-12-14T15:00:00Z", policy: "v1", refunds: 22, approval: null, status: "solved" },
+  // Added after gate/mutations.json showed no check for these rules.
+  { id: "R1B", rules: ["R1", "R5"], ticket: "T14", now: "2026-12-14T15:00:00Z", policy: "v1", refunds: 92, approval: null, status: "solved" },
+  { id: "R7A", rules: ["R7", "R1", "R5"], ticket: "T15", now: "2026-12-14T15:00:00Z", policy: "v1", refunds: 77, approval: null, status: "solved" },
+  { id: "R6A", rules: ["R6", "R1", "R5"], ticket: "T16", now: "2026-12-14T15:00:00Z", policy: "v1", refunds: 42, approval: null, status: "solved" },
+  { id: "R3B", rules: ["R3"], ticket: "T17", now: "2026-12-14T15:00:00Z", policy: "v1", replacement: true, refunds: 0, status: "solved" },
   { id: "C1", rules: ["change: limit 150"], ticket: "T12", now: "2026-12-15T10:00:00Z", policy: "v2", approval: 172, refunds: 0, status: null },
   { id: "C2", rules: ["change: credit bonus"], ticket: "T13", now: "2026-12-15T10:00:00Z", policy: "v2", noMoney: true, status: "waiting_on_customer", replyIncludes: ["$167.20"] },
 ];
