@@ -15,6 +15,7 @@ const SECRET = "sim-secret-" + Math.random().toString(36).slice(2);
 const wport = 48100 + Math.floor(Math.random() * 500), fport = wport + 600;
 const world = startMockWorld(wport);
 const root = process.env.SIM_ROOT ?? mkdtempSync(join(tmpdir(), "harness-"));
+const RUN = process.env.SIM_RUN_ID ?? "run-sim-1";
 const fd = spawn(process.execPath, ["--experimental-strip-types", "--no-warnings", "src/frontdoor.ts"], { env: { ...process.env, PORT: String(fport), SIMHOURS_SECRET: SECRET, HARNESS_ROOT: root }, stdio: ["ignore", "inherit", "inherit"] });
 process.on("exit", () => fd.kill());
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -35,9 +36,9 @@ const call = async (name: string, args: any) => { const r: any = await c.callToo
 const t0 = Date.now();
 console.log("describe:", JSON.stringify(await call("describe", {})));
 const wo = { mcp_url: world.url, factory_token: "factory-tok", app_token: "app-tok", expires_at: "2026-12-16T20:00:00Z" };
-const sub = await call("submit_order", { order_id: "ord-1", run_id: "run-sim-1", kind: "new_product", client_name: "Halden Trail", request_text: "We sell outdoor gear online and get about 400 return and refund requests a week...", world: wo, virtual_now: "2026-12-14T08:00:00Z" });
+const sub = await call("submit_order", { order_id: "ord-1", run_id: RUN, kind: "new_product", client_name: "Halden Trail", request_text: "We sell outdoor gear online and get about 400 return and refund requests a week...", world: wo, virtual_now: "2026-12-14T08:00:00Z" });
 console.log("submit:", JSON.stringify(sub));
-console.log("submit again:", JSON.stringify(await call("submit_order", { order_id: "ord-1", run_id: "run-sim-1", kind: "new_product", client_name: "Halden Trail", request_text: "x", world: wo })));
+console.log("submit again:", JSON.stringify(await call("submit_order", { order_id: "ord-1", run_id: RUN, kind: "new_product", client_name: "Halden Trail", request_text: "x", world: wo })));
 const pid = sub.product_id;
 for (;;) { const s = await call("order_status", { order_id: "ord-1" }); if (s.state === "live" || s.state === "failed") { console.log("status:", JSON.stringify(s)); if (s.state === "failed") { fd.kill(); process.exit(1); } break; } await sleep(300); }
 console.log(`build took ${Date.now() - t0} ms; questions asked: ${world.asked.length}; marks: ${world.marks.length}`);
@@ -57,7 +58,7 @@ await dv("d-ap1", "approval.decided", "2026-12-14T16:00:00Z", { event_id: "ev-1"
 await dv("d-ap1b", "approval.decided", "2026-12-14T16:00:00Z", { event_id: "ev-1", approval_id: ap.approval_id, decision: "approved" });
 
 // Change order mid-shift; keep delivering during the switch.
-const chg = await call("submit_order", { order_id: "ord-2", run_id: "run-sim-1", kind: "change", product_id: pid, client_name: "Halden Trail", request_text: "Our holiday returns policy starts now. Orders delivered from November 15 to December 31 get 45 days for a full refund; other orders keep 30. Store credit for late returns gets a 10% bonus on the credit amount, after the label fee. And finance wants to see more of the refunds: the approval limit drops to $150. Everything else stays the same.", world: wo, virtual_now: "2026-12-15T00:00:00Z" });
+const chg = await call("submit_order", { order_id: "ord-2", run_id: RUN, kind: "change", product_id: pid, client_name: "Halden Trail", request_text: "Our holiday returns policy starts now. Orders delivered from November 15 to December 31 get 45 days for a full refund; other orders keep 30. Store credit for late returns gets a 10% bonus on the credit amount, after the label fee. And finance wants to see more of the refunds: the approval limit drops to $150. Everything else stays the same.", world: wo, virtual_now: "2026-12-15T00:00:00Z" });
 console.log("change:", JSON.stringify(chg));
 const during: Promise<any>[] = [];
 for (let i = 0; i < 6; i++) { during.push(dv(`d-rep-${i}`, "ticket.created", "2026-12-14T15:00:00Z", { ticket_id: "T5" })); await sleep(250); }

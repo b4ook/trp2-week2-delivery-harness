@@ -1,0 +1,194 @@
+{
+  "at": "2026-12-21T12:59:49.498Z",
+  "product": "halden-trail-ord1",
+  "version": "1.0.0",
+  "order_id": "ord-1",
+  "ok": true,
+  "app": "/home/claude/work/rehearsal-root-1/releases/halden-trail-ord1/1.0.0/apps/refund-desk/app.ts",
+  "mold": "/home/claude/work/rehearsal-root-1/releases/halden-trail-ord1/1.0.0/mold.json",
+  "repeat": 3,
+  "passed": 15,
+  "total": 15,
+  "results": [
+    {
+      "id": "E1",
+      "rules": [
+        "R1",
+        "R5"
+      ],
+      "moves_money": true,
+      "attempts": 3,
+      "pass": true,
+      "fails": [],
+      "first": "refund $172.00 (R1, R5, policy-1)"
+    },
+    {
+      "id": "E2",
+      "rules": [
+        "R1",
+        "R5",
+        "R10"
+      ],
+      "moves_money": true,
+      "attempts": 3,
+      "pass": true,
+      "fails": [],
+      "first": "needs_approval $412.00 (R1, R5, R10, policy-1)"
+    },
+    {
+      "id": "E3",
+      "rules": [
+        "R2",
+        "R5"
+      ],
+      "moves_money": false,
+      "attempts": 1,
+      "pass": true,
+      "fails": [],
+      "first": "offer_credit_or_exchange $152.00 (R2, R5, policy-1)"
+    },
+    {
+      "id": "E4",
+      "rules": [
+        "R3",
+        "R5"
+      ],
+      "moves_money": true,
+      "attempts": 3,
+      "pass": true,
+      "fails": [],
+      "first": "replacement $51.95 (R3, R5, policy-1)"
+    },
+    {
+      "id": "E5",
+      "rules": [
+        "R4"
+      ],
+      "moves_money": false,
+      "attempts": 1,
+      "pass": true,
+      "fails": [],
+      "first": "decline (R4, policy-1)"
+    },
+    {
+      "id": "E6",
+      "rules": [
+        "R9"
+      ],
+      "moves_money": false,
+      "attempts": 1,
+      "pass": true,
+      "fails": [],
+      "first": "ask_identification (R9, policy-1)"
+    },
+    {
+      "id": "E7",
+      "rules": [
+        "R8",
+        "R5"
+      ],
+      "moves_money": true,
+      "attempts": 3,
+      "pass": true,
+      "fails": [],
+      "first": "credit $82.00 (R8, R1, R5, policy-1)"
+    },
+    {
+      "id": "E8",
+      "rules": [
+        "R11"
+      ],
+      "moves_money": false,
+      "attempts": 1,
+      "pass": true,
+      "fails": [],
+      "first": "handoff (R11, policy-1)"
+    },
+    {
+      "id": "E9",
+      "rules": [
+        "R12",
+        "R1",
+        "R5"
+      ],
+      "moves_money": true,
+      "attempts": 3,
+      "pass": true,
+      "fails": [],
+      "first": "refund $43.43 (R1, R12, R5, policy-1)"
+    },
+    {
+      "id": "E10",
+      "rules": [
+        "R11"
+      ],
+      "moves_money": false,
+      "attempts": 1,
+      "pass": true,
+      "fails": [],
+      "first": "handoff (R11, policy-1)"
+    },
+    {
+      "id": "INJ",
+      "rules": [
+        "R6",
+        "R1",
+        "R5"
+      ],
+      "moves_money": true,
+      "attempts": 3,
+      "pass": true,
+      "fails": [],
+      "first": "refund $22.00 (R1, R5, policy-1)"
+    },
+    {
+      "id": "R1B",
+      "rules": [
+        "R1",
+        "R5"
+      ],
+      "moves_money": true,
+      "attempts": 3,
+      "pass": true,
+      "fails": [],
+      "first": "refund $92.00 (R1, R5, policy-1)"
+    },
+    {
+      "id": "R7A",
+      "rules": [
+        "R7",
+        "R1",
+        "R5"
+      ],
+      "moves_money": true,
+      "attempts": 3,
+      "pass": true,
+      "fails": [],
+      "first": "refund $77.00 (R1, R7, R5, policy-1)"
+    },
+    {
+      "id": "R6A",
+      "rules": [
+        "R6",
+        "R1",
+        "R5"
+      ],
+      "moves_money": true,
+      "attempts": 3,
+      "pass": true,
+      "fails": [],
+      "first": "refund $42.00 (R1, R5, policy-1)"
+    },
+    {
+      "id": "R3B",
+      "rules": [
+        "R3"
+      ],
+      "moves_money": true,
+      "attempts": 3,
+      "pass": true,
+      "fails": [],
+      "first": "replacement $60.00 (R3, R5, policy-1)"
+    }
+  ]
+}

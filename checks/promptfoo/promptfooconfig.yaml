@@ -1,0 +1,15 @@
+# The examiner's configuration for promptfoo. Same cases as the gate (checks/halden-cases.ts),
+# run through the custom provider against one build. Each test is run 3 times (repeat), so
+# every money-moving check runs more than once from a fresh world; the gate's own runner
+# (checks/run-checks.ts) repeats only money-moving cases.
+# Build under test: APP_PATH (default apps/refund-desk/app.ts), MOLD_PATH (default molds/halden-v2.json).
+description: Halden Trail refund desk, examiner checks
+prompts:
+  - "{{case_id}}"
+providers:
+  - id: file://provider.mjs
+    label: examiner
+tests: file://tests.yaml
+evaluateOptions:
+  repeat: 3
+  maxConcurrency: 4

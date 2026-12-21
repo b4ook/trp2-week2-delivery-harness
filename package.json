@@ -8,11 +8,21 @@
     "start": "node --experimental-strip-types --no-warnings src/frontdoor.ts",
     "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts",
     "checks": "node --experimental-strip-types --no-warnings checks/run-checks.ts",
-    "sim": "node --experimental-strip-types --no-warnings mock/sim.ts"
+    "sim": "node --experimental-strip-types --no-warnings mock/sim.ts",
+    "checks:promptfoo": "cd checks/promptfoo && PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 promptfoo eval -c promptfooconfig.yaml --no-cache --no-table -o ../../gate/promptfoo-halden-v2.json",
+    "checks:promptfoo:tests": "node --experimental-strip-types --no-warnings scripts/promptfoo-tests.ts",
+    "mutate": "node --experimental-strip-types --no-warnings scripts/mutate.ts",
+    "records:export": "node --experimental-strip-types --no-warnings scripts/records.ts export",
+    "records:docs": "node --experimental-strip-types --no-warnings scripts/records.ts docs"
   },
-  "engines": { "node": ">=22.6" },
+  "engines": {
+    "node": ">=22.6"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "promptfoo": "^0.128.0"
   }
 }

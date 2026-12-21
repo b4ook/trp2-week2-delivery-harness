@@ -1,0 +1,42 @@
+{
+  "window_days": {
+    "value": 30,
+    "source": "stated by ivy"
+  },
+  "late_window_days": {
+    "value": 60,
+    "source": "stated by ivy"
+  },
+  "defect_days": {
+    "value": 365,
+    "source": "stated by ivy"
+  },
+  "label_fee_cents": {
+    "value": 800,
+    "source": "stated by tomas"
+  },
+  "incomplete_deduction": {
+    "value": 0.15,
+    "source": "stated by ivy"
+  },
+  "approval_limit_cents": {
+    "value": 25000,
+    "source": "stated by tomas"
+  },
+  "handoff_returns_90d": {
+    "value": 3,
+    "source": "stated by rosa"
+  },
+  "signature": {
+    "value": "Halden Trail Support",
+    "source": "stated by ivy"
+  },
+  "approval_channel": {
+    "value": "#refund-approvals",
+    "source": "stated by tomas"
+  },
+  "on_approval_rejected": {
+    "value": "hand_to_person",
+    "source": "stated by rosa"
+  }
+}
