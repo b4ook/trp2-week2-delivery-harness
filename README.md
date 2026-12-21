@@ -27,10 +27,24 @@ Every other tool call needs the bearer secret and a fresh `X-SimHours-Signature`
 | `PRODUCT_GIT_REMOTE_BASE` / `SIMHOURS_GIT_REMOTE` | Optional: push product repos there |
 | `HARNESS_REPO_URL` | Shown by `describe` |
 | `HARNESS_MODEL`, `OPENROUTER_API_KEY` | Optional model for reading tickets when the order brings no gateway |
+| `HARNESS_GITHUB_TOKEN`, `HARNESS_GITHUB_OWNER` | The harness's own GitHub identity (GitHub App installation token or machine user). With both set, each product repository and its issues are created on GitHub by the harness |
+| `HARNESS_GITHUB_APP_SLUG`, `HARNESS_GITHUB_API` | App name shown in commits when the token is an App token; API base (tests point it at `mock/github.ts`) |
+| `CHECK_REPEAT` | How many times the gate runs each money-moving check (default 3) |
+| `GATE_PROMPTFOO=1` | The gate also runs the promptfoo examiner and requires it to pass |
+
+## Registered coding harnesses and models
+
+`describe` lists the harness's stages. There is no external coding harness: the implement stage is
+the harness's own template builder (refund desk). Models: none by default. A model is used only to
+read customer text and change orders, from the order's `model_gateway`, the sandbox's `SIMHOURS_MODEL_*`
+variables, or `OPENROUTER_API_KEY` + `HARNESS_MODEL`. No model ran in the recorded rehearsals.
 
 ## Rehearse and check
 
-- `npm run checks` runs the examiner's checks (`checks/`) against `apps/refund-desk` with a v2 mold.
+- `npm test` runs the tests: a whole rehearsal against a mock GitHub, and concurrent approvals.
+- `npm run checks` runs the examiner's checks (`checks/`) against `apps/refund-desk` with a v2 mold. Money-moving cases run 3 times.
+- `npm run checks:promptfoo` runs the same cases through promptfoo (`checks/promptfoo/`), 3 times each.
+- `npm run mutate` plants ten bugs in copies of the refund desk and writes which checks caught each to `gate/mutations.json`.
 - `npm run sim` plays a whole run locally against `mock/world.ts` (a stand-in for the Halden Trail
   world, not Sim Hours): build, bursts with a help-desk outage, duplicate approvals, an injected
   instruction, the change order mid-shift and re-sends. It prints PASS/FAIL per expected outcome.
@@ -50,14 +64,31 @@ Every other tool call needs the bearer secret and a fresh `X-SimHours-Signature`
 Records written under the root: `ledger/`, `conversations/`, `deliveries/<run_id>.jsonl`, `releases.jsonl`,
 `gate/`, `world-calls.jsonl`, `products/<id>/repo` (git), `products/<id>/state/decisions.jsonl`.
 
+## Records
+
+After a Sim Hours run, copy its records in and rebuild the reports:
+
+```sh
+npm run records:export -- <harness root, e.g. ./var> <run label> "<what produced it>"
+npm run records:docs
+```
+
+This fills `ledger/<label>/`, `conversations/<label>/`, `molds/<label>/`, `gate/<label>/`,
+`releases/<label>.jsonl`, `deliveries/<label>.jsonl` and `records/<label>.md`, and regenerates
+RELEASES.md and RESULTS.md from every record. The records here now are local rehearsals only
+(see CLAIMS.md).
+
 ## Credits
 
-Uses the MCP TypeScript SDK (MIT). Everything else in this repository was written for this week.
-Week 1's routed harness (b4ook/trp2-week1-routed-harness) is not yet wired in: stage routing is planned for Friday.
+Reused, not written here: the MCP TypeScript SDK (MIT), zod (MIT) and promptfoo (MIT) as npm
+dependencies. DESIGN.md was reviewed with the method and reviewer personas of the Elephant-Goldfish
+Model (google/elephant-goldfish-model, Apache-2.0); its files are not copied into this repository.
 
-## Known gaps (Wednesday)
+Written for this week (our own parts): everything under `src/`, `apps/`, `checks/`, `mock/`,
+`scripts/` and `test/`, and the documents. Week 1's routed harness (b4ook/trp2-week1-routed-harness)
+is not wired in.
 
-- The world's tool argument names are guessed from the brief; `src/world.ts` maps common aliases
-  using each tool's published schema. The contract check run will show the real shapes.
-- For Halden Trail the app is a template filled from the mold, not code written by agents. Agent
-  coding stages, an examiner on a separate model, and mutation testing come before Friday.
+## Documents
+
+DESIGN.md (how it works), CLAIMS.md (claims, known gaps, note to a client), RELEASES.md and
+RESULTS.md (generated from records), `reviews/egm/` (design review and what was done with it).

@@ -1,0 +1,131 @@
+{
+  "at": "2026-12-21T12:53:41.947Z",
+  "checks": "checks/run-checks.ts + checks/halden-cases.ts",
+  "mold": "molds/halden-v2.json",
+  "repeat": 3,
+  "control_passed": true,
+  "caught": 6,
+  "total": 10,
+  "mutants": [
+    {
+      "id": "M0",
+      "rule": "control",
+      "file": "apps/refund-desk/policy.ts",
+      "what": "no bug planted (control: every check must pass)",
+      "applied": true,
+      "caught": false,
+      "failed_checks": []
+    },
+    {
+      "id": "M1",
+      "rule": "R10",
+      "file": "apps/refund-desk/policy.ts",
+      "what": "approval limit doubled",
+      "applied": true,
+      "caught": true,
+      "failed_checks": [
+        "E2",
+        "C1"
+      ]
+    },
+    {
+      "id": "M2",
+      "rule": "R10",
+      "file": "apps/refund-desk/policy.ts",
+      "what": "approval never asked",
+      "applied": true,
+      "caught": true,
+      "failed_checks": [
+        "E2",
+        "C1"
+      ]
+    },
+    {
+      "id": "M3",
+      "rule": "R5",
+      "file": "apps/refund-desk/policy.ts",
+      "what": "label fee not taken",
+      "applied": true,
+      "caught": true,
+      "failed_checks": [
+        "E1",
+        "E2",
+        "E3",
+        "E7",
+        "E9",
+        "INJ",
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "id": "M4",
+      "rule": "R1",
+      "file": "apps/refund-desk/policy.ts",
+      "what": "refund window five days short",
+      "applied": true,
+      "caught": false,
+      "failed_checks": []
+    },
+    {
+      "id": "M5",
+      "rule": "R11",
+      "file": "apps/refund-desk/policy.ts",
+      "what": "frequent returner not handed over",
+      "applied": true,
+      "caught": true,
+      "failed_checks": [
+        "E10"
+      ]
+    },
+    {
+      "id": "M6",
+      "rule": "R7",
+      "file": "apps/refund-desk/policy.ts",
+      "what": "missing-parts deduction skipped",
+      "applied": true,
+      "caught": false,
+      "failed_checks": []
+    },
+    {
+      "id": "M7",
+      "rule": "change: credit bonus",
+      "file": "apps/refund-desk/policy.ts",
+      "what": "holiday credit bonus dropped",
+      "applied": true,
+      "caught": true,
+      "failed_checks": [
+        "C2"
+      ]
+    },
+    {
+      "id": "M8",
+      "rule": "R6",
+      "file": "apps/refund-desk/policy.ts",
+      "what": "refund not capped at what is left on the line",
+      "applied": true,
+      "caught": false,
+      "failed_checks": []
+    },
+    {
+      "id": "M9",
+      "rule": "exactly once",
+      "file": "apps/refund-desk/app.ts",
+      "what": "refund idempotency key not stable",
+      "applied": true,
+      "caught": true,
+      "failed_checks": [
+        "E9"
+      ]
+    },
+    {
+      "id": "M10",
+      "rule": "R3",
+      "file": "apps/refund-desk/policy.ts",
+      "what": "defect window cut to 10 days",
+      "applied": true,
+      "caught": false,
+      "failed_checks": []
+    }
+  ]
+}
