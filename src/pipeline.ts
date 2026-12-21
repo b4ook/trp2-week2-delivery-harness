@@ -245,8 +245,8 @@ async function runChange(o: OrderRec) {
   const release = { product_id: o.product_id, version, repo_url: built.repo_url, commit_sha: built.commit, issue: built.issue, notes: `Change: ${changes.join("; ")}. Gate ${g.passed}/${g.total}.` };
   recordRelease(o, release);
   await stage(o, "release", "harness:world", null, () => factory.call("report_change_live", { order_id: o.order_id, version, commit_sha: built.commit }));
-  await closeBuildIssue(built, `Live as ${version} at ${built.commit}; ${live.version} drained. Gate ${g.passed}/${g.total}. Run ${o.run_id}.`);
-  o.release = release; setState(o, "live", "live", `Version ${version} is live; ${live.version} drained.`);
+  await closeBuildIssue(built, `Live as ${version} at ${built.commit}; ${live.version} is draining and then stops. Gate ${g.passed}/${g.total}. Run ${o.run_id}.`);
+  o.release = release; setState(o, "live", "live", `Version ${version} is live; ${live.version} drains and then stops.`);
 }
 
 function recordRelease(o: OrderRec, release: any) {

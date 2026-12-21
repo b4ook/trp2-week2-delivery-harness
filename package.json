@@ -6,7 +6,7 @@
   "description": "Factory contract v1 delivery harness for TRP2 week 2 (Sim Hours).",
   "scripts": {
     "start": "node --experimental-strip-types --no-warnings src/frontdoor.ts",
-    "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts",
+    "test": "node --experimental-strip-types --no-warnings --test --test-force-exit test/*.test.ts",
     "checks": "node --experimental-strip-types --no-warnings checks/run-checks.ts",
     "sim": "node --experimental-strip-types --no-warnings mock/sim.ts",
     "checks:promptfoo": "cd checks/promptfoo && PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 promptfoo eval -c promptfooconfig.yaml --no-cache --no-table -o ../../gate/promptfoo-halden-v2.json",
@@ -20,9 +20,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
+    "zod": "^4.6.7",
     "promptfoo": "^0.128.0"
   }
 }

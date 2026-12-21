@@ -16,6 +16,14 @@ async function freePort(): Promise<number> {
   return new Promise((res, rej) => { const s = createServer(); s.listen(0, "127.0.0.1", () => { const p = (s.address() as any).port; s.close(() => res(p)); }); s.on("error", rej); });
 }
 
+// The product process gets the harness environment minus the harness's own secrets: it never
+// needs the Sim Hours secret or the harness's GitHub token.
+function appEnv(): Record<string, string | undefined> {
+  const e = { ...process.env };
+  for (const k of ["SIMHOURS_SECRET", "HARNESS_GITHUB_TOKEN"]) delete e[k];
+  return e;
+}
+
 export async function startVersion(opts: { root: string; product_id: string; version: string; releaseDir: string; commit: string; env: Record<string, string> }): Promise<Running> {
   const existing = running.get(key(opts.product_id, opts.version));
   if (existing && existing.proc.exitCode === null) return existing;
@@ -25,7 +33,7 @@ export async function startVersion(opts: { root: string; product_id: string; ver
   mkdirSync(join(opts.root, "logs"), { recursive: true });
   const fd = openSync(logFile, "a");
   const proc = spawn(process.execPath, ["--experimental-strip-types", "--no-warnings", join(opts.releaseDir, "apps/refund-desk/app.ts")], {
-    cwd: opts.releaseDir, env: { ...process.env, ...opts.env, PORT: String(port), VERSION: opts.version }, stdio: ["ignore", fd, fd],
+    cwd: opts.releaseDir, env: { ...appEnv(), ...opts.env, PORT: String(port), VERSION: opts.version }, stdio: ["ignore", fd, fd],
   });
   const r: Running = { product_id: opts.product_id, version: opts.version, port, proc, inflight: 0, commit: opts.commit, started_at: new Date().toISOString() };
   running.set(key(opts.product_id, opts.version), r);

@@ -101,8 +101,10 @@ export class RefundDesk {
       if (!existing) {
         const r = await w.call("teamchat_request_approval", { channel: policy.approval_channel, amount: plan.approval.amount_cents / 100, summary: plan.approval.summary, ticket_id: ticketId, order_id: order!.order_id, idempotency_key: key });
         const approvalId = String(r?.approval_id ?? r?.id ?? r?.approval?.id ?? key);
-        pend[approvalId] = { key, approval_id: approvalId, ticket_id: ticketId, plan, policy_version: policy.version, signature: policy.signature, state: "pending", requested_request_id: d.request_id, virtual_now: d.virtual_now };
-        this.save("approvals.json", pend);
+        // Re-read after the await: another ticket may have saved its approval meanwhile.
+        const fresh = this.state<Record<string, any>>("approvals.json", {});
+        fresh[approvalId] = { key, approval_id: approvalId, ticket_id: ticketId, plan, policy_version: policy.version, signature: policy.signature, state: "pending", requested_request_id: d.request_id, virtual_now: d.virtual_now };
+        this.save("approvals.json", fresh);
       }
       await w.call("helpdesk_note", { ticket_id: ticketId, body: plan.note, idempotency_key: `note:${ticketId}:${sha(plan.note).slice(0, 16)}` });
       return "deferred";
@@ -165,6 +167,8 @@ export class RefundDesk {
     const a = pend[approvalId];
     if (!a) { seen[eventId] = "unknown approval"; this.save("events.json", seen); return out("handled", `No pending approval ${approvalId}; nothing to do.`); }
     if (a.state !== "pending") { seen[eventId] = `duplicate of ${a.state}`; this.save("events.json", seen); return out("handled", `Approval ${approvalId} already ${a.state}; nothing changed.`); }
+    // Claim it before any await, so a duplicate event arriving meanwhile sees "executing".
+    a.state = "executing"; pend[approvalId] = a; this.save("approvals.json", pend);
     const plan: Plan = a.plan;
     if (/approv|accept|yes/.test(decision)) {
       await this.runActions(plan, a.ticket_id);
@@ -185,8 +189,9 @@ export class RefundDesk {
       }
       a.state = "rejected_done";
     }
-    pend[approvalId] = a; this.save("approvals.json", pend);
-    seen[eventId] = a.state; this.save("events.json", seen);
+    // Re-read both files after the awaits so other tickets' changes are kept.
+    const pend2 = this.state<Record<string, any>>("approvals.json", {}); pend2[approvalId] = a; this.save("approvals.json", pend2);
+    const seen2 = this.state<Record<string, string>>("events.json", {}); seen2[eventId] = a.state; this.save("events.json", seen2);
     return out("handled", `Approval ${approvalId} ${a.state}.`);
   }
 }
